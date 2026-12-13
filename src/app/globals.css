@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme inline {
+  --color-background: #050D15;
+  --color-foreground: #F5F8FC;
+  --color-surface: #0B1723;
+  --color-card: #101F2D;
+  --color-card-hover: #15283A;
+  --color-accent: #B7FF2A;
+  --color-accent-foreground: #050D15;
+  --color-cyan: #24C8F5;
+  --color-muted: #A3B1C2;
+  --color-border: rgba(163, 177, 194, 0.14);
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-primary: #050D15;
+  --bg-secondary: #0B1723;
+  --bg-card: #101F2D;
+  --accent-primary: #B7FF2A;
+  --accent-secondary: #24C8F5;
+  --text-primary: #F5F8FC;
+  --text-secondary: #A3B1C2;
+}
+
+* {
+  border-color: rgba(163, 177, 194, 0.14);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #050D15;
+  color: #F5F8FC;
+}
+
+body {
+  background-color: #050D15;
+  color: #F5F8FC;
+  font-family: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle architectural grid background */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(36, 200, 245, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(36, 200, 245, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Custom sleek dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050D15;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1C3144;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #294661;
+}
+
+/* Leaflet dark UI overrides */
+.leaflet-container {
+  background: #0B1723 !important;
+  font-family: inherit !important;
+  border-radius: 0.75rem;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #101F2D !important;
+  color: #F5F8FC !important;
+  border: 1px solid rgba(163, 177, 194, 0.2);
+}
