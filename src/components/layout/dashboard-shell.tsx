@@ -5,9 +5,23 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
+  BarChart3,
   Bell,
+  CalendarCheck,
+  CalendarClock,
+  CheckCircle2,
+  ClipboardList,
+  CreditCard,
+  LayoutDashboard,
   LogOut,
   Menu,
+  PlusCircle,
+  ScrollText,
+  Settings,
+  Smartphone,
+  UserCircle,
+  Users,
+  Wrench,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -19,10 +33,43 @@ import { cn } from "@/lib/utils/cn";
 import { formatManilaDate } from "@/lib/utils/format";
 import type { NotificationItem, Profile } from "@/types/database";
 
+export type NavIconName =
+  | "dashboard"
+  | "book"
+  | "appointments"
+  | "devices"
+  | "payments"
+  | "profile"
+  | "jobs"
+  | "history"
+  | "dispatch"
+  | "users"
+  | "services"
+  | "finance"
+  | "audit"
+  | "settings";
+
+const ICON_MAP: Record<NavIconName, LucideIcon> = {
+  dashboard: LayoutDashboard,
+  book: PlusCircle,
+  appointments: CalendarCheck,
+  devices: Smartphone,
+  payments: CreditCard,
+  profile: UserCircle,
+  jobs: ClipboardList,
+  history: CheckCircle2,
+  dispatch: CalendarClock,
+  users: Users,
+  services: Wrench,
+  finance: BarChart3,
+  audit: ScrollText,
+  settings: Settings,
+};
+
 export interface NavItem {
   label: string;
   href: string;
-  icon: LucideIcon;
+  icon: NavIconName;
 }
 
 interface DashboardShellProps {
@@ -130,7 +177,7 @@ export function DashboardShell({
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
           {navItems.map((item) => {
-            const Icon = item.icon;
+            const Icon = ICON_MAP[item.icon];
             const active =
               pathname === item.href ||
               (item.href !== `/${profile.role}` && pathname.startsWith(item.href));
@@ -184,7 +231,7 @@ export function DashboardShell({
             </div>
             <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
               {navItems.map((item) => {
-                const Icon = item.icon;
+                const Icon = ICON_MAP[item.icon];
                 const active =
                   pathname === item.href ||
                   (item.href !== `/${profile.role}` && pathname.startsWith(item.href));

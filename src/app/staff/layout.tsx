@@ -1,11 +1,10 @@
-import { CheckCircle2, ClipboardList, LayoutDashboard } from "lucide-react";
 import { DashboardShell, type NavItem } from "@/components/layout/dashboard-shell";
 import { requireRole } from "@/lib/auth/session";
 
 const STAFF_NAV: NavItem[] = [
-  { label: "Dashboard", href: "/staff", icon: LayoutDashboard },
-  { label: "Assigned Jobs", href: "/staff/jobs", icon: ClipboardList },
-  { label: "Completed History", href: "/staff/history", icon: CheckCircle2 },
+  { label: "Dashboard", href: "/staff", icon: "dashboard" },
+  { label: "Assigned Jobs", href: "/staff/jobs", icon: "jobs" },
+  { label: "Completed History", href: "/staff/history", icon: "history" },
 ];
 
 export default async function StaffLayout({

@@ -1,25 +1,15 @@
-import {
-  BarChart3,
-  CalendarClock,
-  CreditCard,
-  LayoutDashboard,
-  ScrollText,
-  Settings,
-  Users,
-  Wrench,
-} from "lucide-react";
 import { DashboardShell, type NavItem } from "@/components/layout/dashboard-shell";
 import { requireRole } from "@/lib/auth/session";
 
 const ADMIN_NAV: NavItem[] = [
-  { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { label: "Appointments & Dispatch", href: "/admin/appointments", icon: CalendarClock },
-  { label: "Users & Technicians", href: "/admin/users", icon: Users },
-  { label: "Repair Services", href: "/admin/services", icon: Wrench },
-  { label: "Payments & GCash", href: "/admin/payments", icon: CreditCard },
-  { label: "Financial Analytics", href: "/admin/finance", icon: BarChart3 },
-  { label: "Audit Logs", href: "/admin/audit-logs", icon: ScrollText },
-  { label: "System Settings", href: "/admin/settings", icon: Settings },
+  { label: "Dashboard", href: "/admin", icon: "dashboard" },
+  { label: "Appointments & Dispatch", href: "/admin/appointments", icon: "dispatch" },
+  { label: "Users & Technicians", href: "/admin/users", icon: "users" },
+  { label: "Repair Services", href: "/admin/services", icon: "services" },
+  { label: "Payments & GCash", href: "/admin/payments", icon: "payments" },
+  { label: "Financial Analytics", href: "/admin/finance", icon: "finance" },
+  { label: "Audit Logs", href: "/admin/audit-logs", icon: "audit" },
+  { label: "System Settings", href: "/admin/settings", icon: "settings" },
 ];
 
 export default async function AdminLayout({
