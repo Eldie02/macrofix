@@ -1,7 +1,14 @@
 -- ============================================================================
--- MICROFIX — ROW LEVEL SECURITY (RLS) POLICIES
+-- MICROFIX — ROW LEVEL SECURITY (RLS) POLICIES & SCHEMA GRANTS
 -- Enabled on EVERY application table. Enforces strict RBAC at PostgreSQL level.
 -- ============================================================================
+
+-- Grant schema & table privileges so PostgreSQL delegates row access to RLS policies
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT SELECT ON public.service_categories, public.services, public.reviews, public.business_settings TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated, service_role;
 
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.customer_addresses ENABLE ROW LEVEL SECURITY;
