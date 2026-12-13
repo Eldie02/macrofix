@@ -10,6 +10,10 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
+import {
+  AdminOverviewCharts,
+  type DailyRevenuePoint,
+} from "@/components/charts/admin-overview-charts";
 import { Badge, statusBadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,25 +29,90 @@ export default async function AdminDashboardPage() {
     { data: summary },
     { data: recentAppointments },
     { data: pendingPayments },
+    { data: dailyRevenueRows },
+    { data: allAppointments },
   ] = await Promise.all([
     supabase.from("v_admin_dashboard_summary").select("*").single(),
     supabase
       .from("appointments")
-      .select("id, reference_number, service_type, preferred_date, appointment_status, repair_status, estimated_total, customer:profiles!appointments_customer_id_fkey(full_name)")
+      .select(
+        "id, reference_number, service_type, preferred_date, appointment_status, repair_status, estimated_total, customer:profiles!appointments_customer_id_fkey(full_name)"
+      )
       .order("created_at", { ascending: false })
       .limit(6),
     supabase
       .from("payments")
-      .select("id, amount, transaction_reference, created_at, appointment:appointments(reference_number)")
+      .select(
+        "id, amount, transaction_reference, created_at, appointment:appointments(reference_number)"
+      )
       .eq("method", "gcash")
       .eq("status", "pending_verification")
       .order("created_at", { ascending: false })
       .limit(5),
+    supabase
+      .from("v_daily_revenue_manila")
+      .select("report_date, cash_revenue, gcash_revenue, gross_revenue")
+      .order("report_date", { ascending: true })
+      .limit(14),
+    supabase
+      .from("appointments")
+      .select("service_type, appointment_status, repair_status"),
   ]);
 
   const gross = Number(summary?.gross_collected_revenue ?? 0);
   const refunds = Number(summary?.completed_refunds ?? 0);
   const netRevenue = Math.max(0, gross - refunds);
+
+  const revenueData: DailyRevenuePoint[] = (dailyRevenueRows ?? []).map(
+    (r: Record<string, unknown>) => ({
+      date: String(r.report_date),
+      cash: Number(r.cash_revenue ?? 0),
+      gcash: Number(r.gcash_revenue ?? 0),
+      total: Number(r.gross_revenue ?? 0),
+    })
+  );
+
+  const appts = (allAppointments ?? []) as {
+    service_type: string;
+    appointment_status: string;
+    repair_status: string;
+  }[];
+
+  const modeData = [
+    {
+      name: "Walk-In",
+      value: appts.filter((a) => a.service_type === "walk_in").length,
+    },
+    {
+      name: "Home Service",
+      value: appts.filter((a) => a.service_type === "home_service").length,
+    },
+  ];
+
+  const pipelineData = [
+    {
+      stage: "Pending Approval",
+      count: appts.filter((a) => a.appointment_status === "pending").length,
+    },
+    {
+      stage: "Active / In Repair",
+      count: appts.filter(
+        (a) =>
+          !["pending", "rejected", "cancelled"].includes(a.appointment_status) &&
+          a.repair_status !== "completed"
+      ).length,
+    },
+    {
+      stage: "Completed",
+      count: appts.filter((a) => a.repair_status === "completed").length,
+    },
+    {
+      stage: "Rejected / Cancelled",
+      count: appts.filter((a) =>
+        ["rejected", "cancelled"].includes(a.appointment_status)
+      ).length,
+    },
+  ];
 
   const kpis = [
     { label: "Total Customers", value: String(summary?.total_customers ?? 0), icon: Users, color: "text-[#F5F8FC]" },
@@ -62,12 +131,12 @@ export default async function AdminDashboardPage() {
         <div>
           <h1 className="text-2xl font-bold sm:text-3xl">Administrator Command Center</h1>
           <p className="mt-1 text-sm text-[#A3B1C2]">
-            Live operational metrics, technician dispatch, GCash verification, and financial health.
+            Live operational metrics, revenue graphs, technician dispatch, and GCash verification.
           </p>
         </div>
         <div className="flex gap-2">
           <Button asChild variant="secondary" size="sm">
-            <Link href="/admin/finance">Financial Reports</Link>
+            <Link href="/admin/finance">Full Financial Reports</Link>
           </Button>
           <Button asChild size="sm">
             <Link href="/admin/appointments">Dispatch Queue</Link>
@@ -75,6 +144,7 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
+      {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpis.map((kpi) => (
           <Card key={kpi.label} className="p-5">
@@ -89,6 +159,14 @@ export default async function AdminDashboardPage() {
         ))}
       </div>
 
+      {/* Live Recharts Graphs */}
+      <AdminOverviewCharts
+        revenueData={revenueData}
+        pipelineData={pipelineData}
+        modeData={modeData}
+      />
+
+      {/* Latest Bookings & Pending GCash */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">

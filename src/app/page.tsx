@@ -18,6 +18,12 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { FaqAccordion } from "@/components/landing/faq-accordion";
+import {
+  FloatingTelemetry,
+  HoverLift,
+  ScrollProgressBar,
+  ScrollReveal,
+} from "@/components/landing/scroll-reveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -33,22 +39,24 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#050D15] text-[#F5F8FC]">
+      <ScrollProgressBar />
+
       {/* Navigation */}
       <header className="sticky top-0 z-40 border-b border-[#A3B1C2]/15 bg-[#050D15]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <BrandLogo />
 
           <nav className="hidden items-center gap-7 text-sm font-medium text-[#A3B1C2] md:flex">
-            <Link href="/services" className="hover:text-[#F5F8FC]">
+            <Link href="/services" className="transition-colors hover:text-[#F5F8FC]">
               Services
             </Link>
-            <a href="#workflow" className="hover:text-[#F5F8FC]">
+            <a href="#workflow" className="transition-colors hover:text-[#F5F8FC]">
               How It Works
             </a>
-            <a href="#modes" className="hover:text-[#F5F8FC]">
+            <a href="#modes" className="transition-colors hover:text-[#F5F8FC]">
               Walk-In &amp; Home
             </a>
-            <a href="#faq" className="hover:text-[#F5F8FC]">
+            <a href="#faq" className="transition-colors hover:text-[#F5F8FC]">
               FAQ
             </a>
           </nav>
@@ -71,7 +79,7 @@ export default function HomePage() {
       <section className="relative overflow-hidden bg-grid-pattern pb-20 pt-14 sm:pt-20 lg:pb-28 lg:pt-24">
         <div className="pointer-events-none absolute -top-24 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-[#24C8F5]/10 blur-3xl" />
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-7">
+          <ScrollReveal className="lg:col-span-7" y={20}>
             <Badge variant="cyan" className="mb-5">
               <Sparkles className="h-3.5 w-3.5" />
               Walk-In Shop &amp; On-Demand Home Dispatch
@@ -114,10 +122,10 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* High-Tech Diagnostic Visual Card */}
-          <div className="lg:col-span-5">
+          <FloatingTelemetry className="lg:col-span-5">
             <Card className="relative overflow-hidden border-[#24C8F5]/25 bg-gradient-to-b from-[#101F2D] to-[#0B1723] p-6 shadow-2xl">
               <div className="flex items-center justify-between border-b border-[#A3B1C2]/15 pb-4">
                 <div className="flex items-center gap-2.5">
@@ -161,13 +169,13 @@ export default function HomePage() {
                 <span className="font-semibold text-[#24C8F5]">Cash • GCash Verified</span>
               </div>
             </Card>
-          </div>
+          </FloatingTelemetry>
         </div>
       </section>
 
       {/* Supported Brands Strip */}
       <section className="border-y border-[#A3B1C2]/15 bg-[#0B1723]/80 py-7">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" y={12}>
           <p className="mb-4 text-center text-xs font-semibold uppercase tracking-[0.2em] text-[#A3B1C2]">
             Supported Smart Device Brands
           </p>
@@ -178,12 +186,12 @@ export default function HomePage() {
               </span>
             ))}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* Three-Step Workflow */}
       <section id="workflow" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
+        <ScrollReveal className="mx-auto max-w-2xl text-center">
           <Badge variant="lime" className="mb-3">
             Streamlined Process
           </Badge>
@@ -193,7 +201,7 @@ export default function HomePage() {
           <p className="mt-3 text-sm text-[#A3B1C2] sm:text-base">
             From booking to verified payment, every milestone is tracked with zero guesswork.
           </p>
-        </div>
+        </ScrollReveal>
 
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
           {[
@@ -215,17 +223,21 @@ export default function HomePage() {
               desc: "Monitor real-time repair milestones, inspect before/after photos, and settle via Cash or admin-verified GCash transfer.",
               icon: ShieldCheck,
             },
-          ].map((item) => (
-            <Card key={item.num} className="relative overflow-hidden p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#24C8F5]/15 text-[#24C8F5]">
-                  <item.icon className="h-5 w-5" />
-                </div>
-                <span className="text-2xl font-black text-[#A3B1C2]/25">{item.num}</span>
-              </div>
-              <h3 className="text-lg font-semibold text-[#F5F8FC]">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#A3B1C2]">{item.desc}</p>
-            </Card>
+          ].map((item, idx) => (
+            <ScrollReveal key={item.num} delay={idx * 0.1}>
+              <HoverLift className="h-full">
+                <Card className="relative h-full overflow-hidden p-6 transition-colors hover:border-[#24C8F5]/40">
+                  <div className="mb-4 flex items-center justify-between">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#24C8F5]/15 text-[#24C8F5]">
+                      <item.icon className="h-5 w-5" />
+                    </div>
+                    <span className="text-2xl font-black text-[#A3B1C2]/25">{item.num}</span>
+                  </div>
+                  <h3 className="text-lg font-semibold text-[#F5F8FC]">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#A3B1C2]">{item.desc}</p>
+                </Card>
+              </HoverLift>
+            </ScrollReveal>
           ))}
         </div>
       </section>
@@ -233,7 +245,7 @@ export default function HomePage() {
       {/* Repair Categories */}
       <section className="border-t border-[#A3B1C2]/15 bg-[#0B1723]/50 py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+          <ScrollReveal className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <Badge variant="cyan" className="mb-3">
                 Transparent Catalog
@@ -251,33 +263,34 @@ export default function HomePage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
-          </div>
+          </ScrollReveal>
 
           <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredServices.map((srv) => (
-              <Card
-                key={srv.id}
-                className="flex flex-col justify-between p-5 transition-colors hover:border-[#24C8F5]/40"
-              >
-                <div>
-                  <Badge variant="default" className="mb-3 text-[11px]">
-                    {srv.category}
-                  </Badge>
-                  <h3 className="text-base font-semibold text-[#F5F8FC]">{srv.name}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#A3B1C2]">
-                    {srv.description}
-                  </p>
-                </div>
-                <div className="mt-5 flex items-center justify-between border-t border-[#A3B1C2]/10 pt-3.5">
-                  <span className="text-base font-bold text-[#B7FF2A]">
-                    {formatPHP(srv.estimated_price)}
-                  </span>
-                  <span className="flex items-center gap-1 text-xs text-[#A3B1C2]">
-                    <Clock className="h-3.5 w-3.5 text-[#24C8F5]" />
-                    ~{srv.estimated_duration_minutes}m
-                  </span>
-                </div>
-              </Card>
+            {featuredServices.map((srv, idx) => (
+              <ScrollReveal key={srv.id} delay={(idx % 4) * 0.07}>
+                <HoverLift className="h-full">
+                  <Card className="flex h-full flex-col justify-between p-5 transition-colors hover:border-[#B7FF2A]/40">
+                    <div>
+                      <Badge variant="default" className="mb-3 text-[11px]">
+                        {srv.category}
+                      </Badge>
+                      <h3 className="text-base font-semibold text-[#F5F8FC]">{srv.name}</h3>
+                      <p className="mt-2 text-xs leading-relaxed text-[#A3B1C2]">
+                        {srv.description}
+                      </p>
+                    </div>
+                    <div className="mt-5 flex items-center justify-between border-t border-[#A3B1C2]/10 pt-3.5">
+                      <span className="text-base font-bold text-[#B7FF2A]">
+                        {formatPHP(srv.estimated_price)}
+                      </span>
+                      <span className="flex items-center gap-1 text-xs text-[#A3B1C2]">
+                        <Clock className="h-3.5 w-3.5 text-[#24C8F5]" />
+                        ~{srv.estimated_duration_minutes}m
+                      </span>
+                    </div>
+                  </Card>
+                </HoverLift>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -285,70 +298,78 @@ export default function HomePage() {
 
       {/* Walk-In vs Home Service */}
       <section id="modes" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
+        <ScrollReveal className="mx-auto max-w-2xl text-center">
           <Badge variant="lime" className="mb-3">
             Flexible Service Modes
           </Badge>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Walk-In Hub or Home Dispatch
           </h2>
-        </div>
+        </ScrollReveal>
 
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Card className="border-[#A3B1C2]/20 p-7">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#24C8F5]/15 text-[#24C8F5]">
-              <Building2 className="h-6 w-6" />
-            </div>
-            <h3 className="text-2xl font-bold">Walk-In Service</h3>
-            <p className="mt-2 text-sm text-[#A3B1C2]">
-              Visit our flagship MicroFix repair lab equipped with micro-soldering stations, ultrasonic cleaners, and OEM parts inventory.
-            </p>
-            <ul className="mt-5 space-y-2.5 text-sm text-[#F5F8FC]/90">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#24C8F5]" />
-                2F CyberTech Hub, Ayala Avenue, Makati City
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#24C8F5]" />
-                Mon–Sat 9:00 AM – 7:00 PM | Sun 10:00 AM – 5:00 PM
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#24C8F5]" />
-                Ideal for board-level micro-soldering &amp; water damage recovery
-              </li>
-            </ul>
-          </Card>
+          <ScrollReveal delay={0.05}>
+            <HoverLift className="h-full">
+              <Card className="h-full border-[#A3B1C2]/20 p-7">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#24C8F5]/15 text-[#24C8F5]">
+                  <Building2 className="h-6 w-6" />
+                </div>
+                <h3 className="text-2xl font-bold">Walk-In Service</h3>
+                <p className="mt-2 text-sm text-[#A3B1C2]">
+                  Visit our flagship MicroFix repair lab equipped with micro-soldering stations, ultrasonic cleaners, and OEM parts inventory.
+                </p>
+                <ul className="mt-5 space-y-2.5 text-sm text-[#F5F8FC]/90">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#24C8F5]" />
+                    2F CyberTech Hub, Ayala Avenue, Makati City
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#24C8F5]" />
+                    Mon–Sat 9:00 AM – 7:00 PM | Sun 10:00 AM – 5:00 PM
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#24C8F5]" />
+                    Ideal for board-level micro-soldering &amp; water damage recovery
+                  </li>
+                </ul>
+              </Card>
+            </HoverLift>
+          </ScrollReveal>
 
-          <Card className="border-[#B7FF2A]/30 bg-gradient-to-br from-[#101F2D] to-[#0B1723] p-7">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#B7FF2A]/15 text-[#B7FF2A]">
-              <Home className="h-6 w-6" />
-            </div>
-            <h3 className="text-2xl font-bold">On-Demand Home Service</h3>
-            <p className="mt-2 text-sm text-[#A3B1C2]">
-              Pin your exact location on our interactive map and let a vetted MicroFix technician come to your home, condo, or office.
-            </p>
-            <ul className="mt-5 space-y-2.5 text-sm text-[#F5F8FC]/90">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#B7FF2A]" />
-                Interactive map pin + landmark instructions
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#B7FF2A]" />
-                RLS-protected coordinates shared only with your assigned tech
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#B7FF2A]" />
-                Pay directly in Cash or upload GCash transfer receipt
-              </li>
-            </ul>
-          </Card>
+          <ScrollReveal delay={0.14}>
+            <HoverLift className="h-full">
+              <Card className="h-full border-[#B7FF2A]/30 bg-gradient-to-br from-[#101F2D] to-[#0B1723] p-7">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#B7FF2A]/15 text-[#B7FF2A]">
+                  <Home className="h-6 w-6" />
+                </div>
+                <h3 className="text-2xl font-bold">On-Demand Home Service</h3>
+                <p className="mt-2 text-sm text-[#A3B1C2]">
+                  Pin your exact location on our interactive map and let a vetted MicroFix technician come to your home, condo, or office.
+                </p>
+                <ul className="mt-5 space-y-2.5 text-sm text-[#F5F8FC]/90">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#B7FF2A]" />
+                    Interactive map pin + landmark instructions
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#B7FF2A]" />
+                    RLS-protected coordinates shared only with your assigned tech
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#B7FF2A]" />
+                    Pay directly in Cash or upload GCash transfer receipt
+                  </li>
+                </ul>
+              </Card>
+            </HoverLift>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* Demo Testimonials */}
       <section className="border-t border-[#A3B1C2]/15 bg-[#0B1723]/50 py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 flex flex-col items-center text-center">
+          <ScrollReveal className="mb-10 flex flex-col items-center text-center">
             <Badge variant="default" className="mb-3">
               Demo Customer Reviews
             </Badge>
@@ -358,28 +379,32 @@ export default function HomePage() {
             <p className="mt-2 text-xs text-[#A3B1C2]">
               Sample testimonials provided for academic demonstration.
             </p>
-          </div>
+          </ScrollReveal>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {DEMO_TESTIMONIALS.map((t) => (
-              <Card key={t.name}>
-                <CardContent className="p-6">
-                  <div className="mb-3 flex gap-1 text-[#B7FF2A]">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-current" />
-                    ))}
-                  </div>
-                  <p className="text-sm leading-relaxed text-[#F5F8FC]/90">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                  <div className="mt-5 border-t border-[#A3B1C2]/10 pt-3">
-                    <p className="text-sm font-semibold">{t.name}</p>
-                    <p className="text-xs text-[#A3B1C2]">
-                      {t.device} • {t.mode}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+            {DEMO_TESTIMONIALS.map((t, idx) => (
+              <ScrollReveal key={t.name} delay={idx * 0.1}>
+                <HoverLift className="h-full">
+                  <Card className="h-full">
+                    <CardContent className="p-6">
+                      <div className="mb-3 flex gap-1 text-[#B7FF2A]">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star key={i} className="h-4 w-4 fill-current" />
+                        ))}
+                      </div>
+                      <p className="text-sm leading-relaxed text-[#F5F8FC]/90">
+                        &ldquo;{t.quote}&rdquo;
+                      </p>
+                      <div className="mt-5 border-t border-[#A3B1C2]/10 pt-3">
+                        <p className="text-sm font-semibold">{t.name}</p>
+                        <p className="text-xs text-[#A3B1C2]">
+                          {t.device} • {t.mode}
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </HoverLift>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -387,37 +412,41 @@ export default function HomePage() {
 
       {/* FAQ */}
       <section id="faq" className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mb-10 text-center">
+        <ScrollReveal className="mb-10 text-center">
           <Badge variant="cyan" className="mb-3">
             Questions &amp; Answers
           </Badge>
           <h2 className="text-3xl font-bold tracking-tight">Frequently Asked Questions</h2>
-        </div>
-        <FaqAccordion />
+        </ScrollReveal>
+        <ScrollReveal delay={0.08}>
+          <FaqAccordion />
+        </ScrollReveal>
       </section>
 
       {/* Final CTA */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-[#B7FF2A]/25 bg-gradient-to-r from-[#101F2D] via-[#0B1723] to-[#101F2D] p-8 text-center sm:p-12">
-          <Cpu className="mx-auto mb-4 h-10 w-10 text-[#B7FF2A]" />
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Ready to Revive Your Smart Device?
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-[#A3B1C2] sm:text-base">
-            Create your free customer account in seconds, register your phone or tablet, and schedule a walk-in or home-service repair today.
-          </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg">
-              <Link href="/register">
-                Get Started Free
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-            <Button asChild variant="secondary" size="lg">
-              <Link href="/login">Sign In to Portal</Link>
-            </Button>
+        <ScrollReveal>
+          <div className="rounded-3xl border border-[#B7FF2A]/25 bg-gradient-to-r from-[#101F2D] via-[#0B1723] to-[#101F2D] p-8 text-center sm:p-12">
+            <Cpu className="mx-auto mb-4 h-10 w-10 text-[#B7FF2A]" />
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Ready to Revive Your Smart Device?
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm text-[#A3B1C2] sm:text-base">
+              Create your free customer account in seconds, register your phone or tablet, and schedule a walk-in or home-service repair today.
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Button asChild size="lg">
+                <Link href="/register">
+                  Get Started Free
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild variant="secondary" size="lg">
+                <Link href="/login">Sign In to Portal</Link>
+              </Button>
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* Footer */}

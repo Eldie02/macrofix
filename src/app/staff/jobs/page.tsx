@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ExternalLink,
   FileText,
+  Lock,
   MapPin,
   Wrench,
 } from "lucide-react";
@@ -397,9 +398,28 @@ export default function StaffJobsPage() {
                     <Button
                       size="sm"
                       variant="secondary"
-                      onClick={() => setActiveJob(job)}
+                      disabled={job.assignment_status === "assigned"}
+                      title={
+                        job.assignment_status === "assigned"
+                          ? "Accept this job assignment first before opening the workspace"
+                          : undefined
+                      }
+                      onClick={() => {
+                        if (job.assignment_status === "assigned") {
+                          toast.error("Please accept this assignment first to unlock the workspace.");
+                          return;
+                        }
+                        setActiveJob(job);
+                      }}
                     >
-                      Open Workspace
+                      {job.assignment_status === "assigned" ? (
+                        <>
+                          <Lock className="h-3.5 w-3.5" />
+                          Accept First
+                        </>
+                      ) : (
+                        "Open Workspace"
+                      )}
                     </Button>
                   </div>
                 </div>

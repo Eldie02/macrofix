@@ -251,7 +251,25 @@ export default function AdminAppointmentsPage() {
                   )}
                   <Button
                     size="sm"
+                    disabled={
+                      a.appointment_status === "pending" ||
+                      a.appointment_status === "rejected" ||
+                      a.appointment_status === "cancelled"
+                    }
+                    title={
+                      a.appointment_status === "pending"
+                        ? "Approve this appointment first before assigning a technician"
+                        : undefined
+                    }
                     onClick={() => {
+                      if (
+                        a.appointment_status === "pending" ||
+                        a.appointment_status === "rejected" ||
+                        a.appointment_status === "cancelled"
+                      ) {
+                        toast.error("Approve the appointment before assigning a technician.");
+                        return;
+                      }
                       setSelected(a);
                       setSelectedTechId(
                         a.staff_assignments?.find((s) => s.is_active)?.technician_id ?? ""
@@ -259,7 +277,11 @@ export default function AdminAppointmentsPage() {
                     }}
                   >
                     <UserPlus className="h-3.5 w-3.5" />
-                    {activeTech ? "Reassign / Map" : "Assign Tech"}
+                    {a.appointment_status === "pending"
+                      ? "Approve First"
+                      : activeTech
+                        ? "Reassign / Map"
+                        : "Assign Tech"}
                   </Button>
                 </div>
               </div>
