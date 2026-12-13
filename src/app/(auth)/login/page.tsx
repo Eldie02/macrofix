@@ -49,14 +49,28 @@ export default function LoginPage() {
         return;
       }
 
-      const { data: profile, error: profileError } = await supabase
+      let { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("role, is_active, full_name")
         .eq("id", data.user.id)
-        .single();
+        .maybeSingle();
+
+      // Self-heal if user registered before triggers.sql was executed or profile wasn't backfilled
+      if (profileError || !profile) {
+        const res = await fetch("/api/auth/ensure-profile", { method: "POST" });
+        if (res.ok) {
+          const ensured = await res.json();
+          profile = ensured.profile;
+          profileError = null;
+        }
+      }
 
       if (profileError || !profile) {
-        toast.error("Account profile not found. Contact MicroFix support.");
+        toast.error(
+          profileError?.message
+            ? `Profile error: ${profileError.message}`
+            : "Account profile not found. Make sure you ran supabase/triggers.sql and supabase/policies.sql in Supabase."
+        );
         return;
       }
 

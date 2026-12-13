@@ -30,6 +30,18 @@ CREATE TRIGGER on_auth_user_created
   FOR EACH ROW
   EXECUTE FUNCTION public.handle_new_user();
 
+-- Backfill any existing auth.users who signed up before the trigger was installed
+INSERT INTO public.profiles (id, role, full_name, email, phone)
+SELECT
+  u.id,
+  'customer',
+  COALESCE(NULLIF(TRIM(u.raw_user_meta_data->>'full_name'), ''), split_part(u.email, '@', 1)),
+  u.email,
+  NULLIF(TRIM(u.raw_user_meta_data->>'phone'), '')
+FROM auth.users u
+WHERE u.email IS NOT NULL
+ON CONFLICT (id) DO NOTHING;
+
 -- 2. PREVENT PRIVILEGE ESCALATION: Non-admins can never change role or is_active on profiles
 CREATE OR REPLACE FUNCTION public.prevent_profile_role_escalation()
 RETURNS TRIGGER

@@ -69,6 +69,41 @@ $$;
 REVOKE ALL ON FUNCTION public.is_assigned_technician(UUID) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_assigned_technician(UUID) TO authenticated;
 
+-- Non-recursive profile visibility helper for RLS on public.profiles
+CREATE OR REPLACE FUNCTION public.can_view_profile(target_profile_id UUID)
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT
+    target_profile_id = auth.uid()
+    OR public.is_admin()
+    OR (
+      public.is_staff()
+      AND EXISTS (
+        SELECT 1
+        FROM public.appointments a
+        JOIN public.staff_assignments sa ON sa.appointment_id = a.id
+        WHERE a.customer_id = target_profile_id
+          AND sa.technician_id = auth.uid()
+          AND sa.is_active = TRUE
+      )
+    )
+    OR EXISTS (
+      SELECT 1
+      FROM public.appointments a
+      JOIN public.staff_assignments sa ON sa.appointment_id = a.id
+      WHERE a.customer_id = auth.uid()
+        AND sa.technician_id = target_profile_id
+        AND sa.is_active = TRUE
+    );
+$$;
+
+REVOKE ALL ON FUNCTION public.can_view_profile(UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.can_view_profile(UUID) TO authenticated;
+
 -- Check whether a technician has a conflicting active schedule on the same date & time slot
 CREATE OR REPLACE FUNCTION public.has_technician_schedule_conflict(
   p_technician_id UUID,

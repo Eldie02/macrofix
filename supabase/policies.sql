@@ -23,35 +23,12 @@ ALTER TABLE public.business_settings ENABLE ROW LEVEL SECURITY;
 -- ----------------------------------------------------------------------------
 -- PROFILES
 -- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS "profiles_select_own_or_admin" ON public.profiles;
 CREATE POLICY "profiles_select_own_or_admin" ON public.profiles
   FOR SELECT TO authenticated
-  USING (
-    id = auth.uid()
-    OR public.is_admin()
-    OR (
-      public.is_staff()
-      AND EXISTS (
-        SELECT 1
-        FROM public.appointments a
-        JOIN public.staff_assignments sa ON sa.appointment_id = a.id
-        WHERE a.customer_id = profiles.id
-          AND sa.technician_id = auth.uid()
-          AND sa.is_active = TRUE
-      )
-    )
-    OR (
-      -- Customers can see basic profile info of their assigned technician
-      EXISTS (
-        SELECT 1
-        FROM public.appointments a
-        JOIN public.staff_assignments sa ON sa.appointment_id = a.id
-        WHERE a.customer_id = auth.uid()
-          AND sa.technician_id = profiles.id
-          AND sa.is_active = TRUE
-      )
-    )
-  );
+  USING (public.can_view_profile(id));
 
+DROP POLICY IF EXISTS "profiles_update_own_or_admin" ON public.profiles;
 CREATE POLICY "profiles_update_own_or_admin" ON public.profiles
   FOR UPDATE TO authenticated
   USING (id = auth.uid() OR public.is_admin())
