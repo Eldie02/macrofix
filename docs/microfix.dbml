@@ -1,0 +1,217 @@
+// MicroFix — dbdiagram.io DBML Schema (3NF — 16 Tables)
+// Paste directly into https://dbdiagram.io/d to view or export Crow's Foot ERD
+
+Table profiles {
+  id uuid [pk, note: 'FK -> auth.users(id)']
+  role text [not null, default: 'customer', note: 'admin | staff | customer']
+  full_name text [not null]
+  email text [not null, unique]
+  phone text
+  avatar_url text
+  specialization text
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+}
+
+Table customer_addresses {
+  id uuid [pk]
+  customer_id uuid [not null, ref: > profiles.id]
+  label text [not null]
+  formatted_address text [not null]
+  latitude double [not null]
+  longitude double [not null]
+  landmarks text
+  is_default boolean [not null, default: false]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+}
+
+Table devices {
+  id uuid [pk]
+  customer_id uuid [not null, ref: > profiles.id]
+  brand text [not null]
+  model text [not null]
+  device_type text [not null, default: 'smartphone']
+  color text
+  description text
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+}
+
+Table service_categories {
+  id uuid [pk]
+  name text [not null, unique]
+  slug text [not null, unique]
+  description text
+  icon text
+  is_active boolean [not null, default: true]
+  sort_order integer [not null, default: 0]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+}
+
+Table services {
+  id uuid [pk]
+  category_id uuid [not null, ref: > service_categories.id]
+  name text [not null]
+  description text
+  estimated_price numeric(10,2) [not null]
+  estimated_duration_minutes integer [not null, default: 60]
+  is_available boolean [not null, default: true]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+}
+
+Table appointments {
+  id uuid [pk]
+  reference_number text [not null, unique]
+  customer_id uuid [not null, ref: > profiles.id]
+  device_id uuid [not null, ref: > devices.id]
+  service_type text [not null, note: 'walk_in | home_service']
+  preferred_date date [not null]
+  preferred_time_slot text [not null]
+  service_address text
+  latitude double
+  longitude double
+  location_instructions text
+  issue_description text [not null]
+  appointment_status text [not null, default: 'pending']
+  repair_status text [not null, default: 'awaiting_technician']
+  rejection_reason text
+  estimated_total numeric(10,2) [not null, default: 0]
+  final_total numeric(10,2)
+  before_photo_path text
+  after_photo_path text
+  completed_at timestamptz
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+}
+
+Table appointment_services {
+  id uuid [pk]
+  appointment_id uuid [not null, ref: > appointments.id]
+  service_id uuid [not null, ref: > services.id]
+  booked_price numeric(10,2) [not null]
+  estimated_duration_minutes integer [not null, default: 60]
+  created_at timestamptz [not null]
+
+  indexes {
+    (appointment_id, service_id) [unique]
+  }
+}
+
+Table staff_assignments {
+  id uuid [pk]
+  appointment_id uuid [not null, ref: > appointments.id]
+  technician_id uuid [not null, ref: > profiles.id]
+  assigned_by uuid [not null, ref: > profiles.id]
+  assignment_status text [not null, default: 'assigned']
+  decline_reason text
+  is_active boolean [not null, default: true]
+  assigned_at timestamptz [not null]
+  accepted_at timestamptz
+  completed_at timestamptz
+}
+
+Table repair_status_history {
+  id uuid [pk]
+  appointment_id uuid [not null, ref: > appointments.id]
+  previous_status text
+  new_status text [not null]
+  updated_by uuid [not null, ref: > profiles.id]
+  notes text
+  created_at timestamptz [not null]
+}
+
+Table repair_quotes {
+  id uuid [pk]
+  appointment_id uuid [not null, ref: > appointments.id]
+  technician_id uuid [not null, ref: > profiles.id]
+  version integer [not null, default: 1]
+  diagnosis text [not null]
+  identified_problem text [not null]
+  recommended_solution text [not null]
+  required_parts text
+  estimated_amount numeric(10,2) [not null]
+  final_amount numeric(10,2)
+  estimated_completion_hours numeric(5,1)
+  approval_status text [not null, default: 'pending']
+  customer_response_note text
+  responded_at timestamptz
+  created_at timestamptz [not null]
+}
+
+Table payments {
+  id uuid [pk]
+  appointment_id uuid [not null, ref: > appointments.id]
+  recorded_by uuid [not null, ref: > profiles.id]
+  method text [not null, note: 'cash | gcash']
+  amount numeric(10,2) [not null]
+  status text [not null, default: 'pending_verification']
+  transaction_reference text [unique]
+  proof_path text
+  verified_by uuid [ref: > profiles.id]
+  verified_at timestamptz
+  rejection_reason text
+  notes text
+  created_at timestamptz [not null]
+}
+
+Table payment_refunds {
+  id uuid [pk]
+  payment_id uuid [not null, ref: > payments.id]
+  authorized_by uuid [not null, ref: > profiles.id]
+  amount numeric(10,2) [not null]
+  reason text [not null]
+  status text [not null, default: 'pending']
+  created_at timestamptz [not null]
+}
+
+Table notifications {
+  id uuid [pk]
+  recipient_id uuid [not null, ref: > profiles.id]
+  title text [not null]
+  message text [not null]
+  type text [not null, default: 'system']
+  appointment_id uuid [ref: > appointments.id]
+  is_read boolean [not null, default: false]
+  created_at timestamptz [not null]
+}
+
+Table audit_logs {
+  id uuid [pk]
+  actor_id uuid [ref: > profiles.id]
+  action text [not null]
+  entity_type text [not null]
+  entity_id text
+  previous_values jsonb
+  new_values jsonb
+  created_at timestamptz [not null]
+}
+
+Table reviews {
+  id uuid [pk]
+  appointment_id uuid [not null, unique, ref: - appointments.id]
+  customer_id uuid [not null, ref: > profiles.id]
+  technician_id uuid [ref: > profiles.id]
+  rating integer [not null]
+  comment text
+  created_at timestamptz [not null]
+}
+
+Table business_settings {
+  id text [pk, default: 'default']
+  business_name text [not null]
+  slogan text [not null]
+  shop_address text [not null]
+  contact_phone text [not null]
+  contact_email text [not null]
+  operating_hours text [not null]
+  gcash_account_name text [not null]
+  gcash_account_number text [not null]
+  gcash_instructions text [not null]
+  walk_in_enabled boolean [not null, default: true]
+  home_service_enabled boolean [not null, default: true]
+  updated_at timestamptz [not null]
+}

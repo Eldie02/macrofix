@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { Edit2, Plus, Power } from "lucide-react";
+import { Edit2, Plus, Power, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,6 +18,7 @@ export default function AdminServicesPage() {
   const [srvModal, setSrvModal] = React.useState(false);
   const [catModal, setCatModal] = React.useState(false);
   const [editingSrv, setEditingSrv] = React.useState<RepairService | null>(null);
+  const [editingCat, setEditingCat] = React.useState<ServiceCategory | null>(null);
 
   // Service form
   const [categoryId, setCategoryId] = React.useState("");
@@ -103,6 +104,45 @@ export default function AdminServicesPage() {
     }
   }
 
+  async function deleteService(s: RepairService) {
+    if (!window.confirm(`Permanently delete service "${s.name}"?`)) return;
+    const supabase = createClient();
+    const { error } = await supabase.from("services").delete().eq("id", s.id);
+    if (error) {
+      toast.error("Cannot delete a service linked to existing appointments. Deactivate it instead.");
+      return;
+    }
+    toast.success("Service deleted");
+    load();
+  }
+
+  function openNewCategory() {
+    setEditingCat(null);
+    setCatName("");
+    setCatDesc("");
+    setCatModal(true);
+  }
+
+  function openEditCategory(c: ServiceCategory) {
+    setEditingCat(c);
+    setCatName(c.name);
+    setCatDesc(c.description ?? "");
+    setCatModal(true);
+  }
+
+  async function toggleCategory(c: ServiceCategory) {
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("service_categories")
+      .update({ is_active: !c.is_active })
+      .eq("id", c.id);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(`Category ${c.is_active ? "deactivated" : "activated"}`);
+      load();
+    }
+  }
+
   async function saveCategory(e: React.FormEvent) {
     e.preventDefault();
     const slug = catName
@@ -111,16 +151,22 @@ export default function AdminServicesPage() {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
     const supabase = createClient();
-    const { error } = await supabase.from("service_categories").insert({
-      name: catName.trim(),
-      slug,
-      description: catDesc.trim() || null,
-      sort_order: categories.length + 1,
-    });
+    const { error } = editingCat
+      ? await supabase
+          .from("service_categories")
+          .update({ name: catName.trim(), slug, description: catDesc.trim() || null })
+          .eq("id", editingCat.id)
+      : await supabase.from("service_categories").insert({
+          name: catName.trim(),
+          slug,
+          description: catDesc.trim() || null,
+          sort_order: categories.length + 1,
+        });
     if (error) toast.error(error.message);
     else {
-      toast.success("Category created");
+      toast.success(editingCat ? "Category updated" : "Category created");
       setCatModal(false);
+      setEditingCat(null);
       setCatName("");
       setCatDesc("");
       load();
@@ -137,7 +183,7 @@ export default function AdminServicesPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="secondary" onClick={() => setCatModal(true)}>
+          <Button variant="secondary" onClick={openNewCategory}>
             <Plus className="h-4 w-4" />
             New Category
           </Button>
@@ -147,6 +193,41 @@ export default function AdminServicesPage() {
           </Button>
         </div>
       </div>
+
+      {/* Category Chips with Edit & Active Toggle */}
+      <Card className="p-4">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#A3B1C2]">
+          Repair Categories ({categories.length})
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {categories.map((c) => (
+            <div
+              key={c.id}
+              className="flex items-center gap-1.5 rounded-xl border border-[#A3B1C2]/15 bg-[#0B1723] px-3 py-1.5 text-xs"
+            >
+              <span className={c.is_active ? "font-semibold text-[#F5F8FC]" : "text-[#A3B1C2] line-through"}>
+                {c.name}
+              </span>
+              <button
+                type="button"
+                onClick={() => openEditCategory(c)}
+                className="rounded p-1 text-[#24C8F5] hover:bg-[#101F2D]"
+                title="Edit category"
+              >
+                <Edit2 className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleCategory(c)}
+                className="rounded p-1 text-[#A3B1C2] hover:bg-[#101F2D] hover:text-[#B7FF2A]"
+                title={c.is_active ? "Deactivate category" : "Activate category"}
+              >
+                <Power className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </Card>
 
       <Card className="overflow-x-auto p-5">
         <table className="w-full min-w-[700px] text-left text-sm">
@@ -190,8 +271,17 @@ export default function AdminServicesPage() {
                       size="sm"
                       variant={s.is_available ? "danger" : "cyan"}
                       onClick={() => toggleService(s)}
+                      title={s.is_available ? "Hide service" : "Make available"}
                     >
                       <Power className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => deleteService(s)}
+                      title="Delete service"
+                    >
+                      <Trash2 className="h-3.5 w-3.5 text-red-400" />
                     </Button>
                   </div>
                 </td>
@@ -265,7 +355,7 @@ export default function AdminServicesPage() {
       <Modal
         open={catModal}
         onClose={() => setCatModal(false)}
-        title="Create Repair Category"
+        title={editingCat ? "Edit Repair Category" : "Create Repair Category"}
       >
         <form onSubmit={saveCategory} className="space-y-4">
           <div>
