@@ -55,6 +55,8 @@ export function LocationPicker({
     [onChange]
   );
 
+  const initialValueRef = React.useRef(value);
+
   React.useEffect(() => {
     let active = true;
     async function initMap() {
@@ -62,13 +64,14 @@ export function LocationPicker({
       const L = await import("leaflet");
       if (!active || !mapContainerRef.current) return;
 
-      const center: [number, number] = value
-        ? [value.latitude, value.longitude]
+      const initial = initialValueRef.current;
+      const center: [number, number] = initial
+        ? [initial.latitude, initial.longitude]
         : DEFAULT_CENTER;
 
       const map = L.map(mapContainerRef.current, {
         center,
-        zoom: value ? 16 : 13,
+        zoom: initial ? 16 : 13,
       });
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -104,7 +107,7 @@ export function LocationPicker({
         markerRef.current = null;
       }
     };
-  }, [readOnly, reverseGeocode, value?.latitude, value?.longitude]);
+  }, [readOnly, reverseGeocode]);
 
   React.useEffect(() => {
     if (value && mapRef.current && markerRef.current) {
